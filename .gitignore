@@ -1,0 +1,10 @@
+# Arquivos temporários do Postman
+*.tmp
+*.log
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db
+
+# Pasta node_modules
+node_modules/
