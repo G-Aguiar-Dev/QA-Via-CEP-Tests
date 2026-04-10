@@ -1,0 +1,250 @@
+{
+  "info": {
+    "_postman_id": "37b1831d-26fb-490d-8d1e-a8efd842e610",
+    "name": "ViaCEP - Functional Tests",
+    "description": "Coleção de testes funcionais de API pública ViaCEP",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "53774654",
+    "_collection_link": "https://go.postman.co/collection/53774654-37b1831d-26fb-490d-8d1e-a8efd842e610?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Valid CEP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "    });\r",
+              "\r",
+              "pm.test(\"Reponse contains CEP, logradouro, bairro, localidade, uf\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property(\"cep\");\r",
+              "    pm.expect(jsonData).to.have.property(\"logradouro\");\r",
+              "    pm.expect(jsonData).to.have.property(\"bairro\");\r",
+              "    pm.expect(jsonData).to.have.property(\"localidade\");\r",
+              "    pm.expect(jsonData).to.have.property(\"uf\");\r",
+              "    });\r",
+              "    \r",
+              "pm.test(\"CEP returned is 01001-000\", function () {\r",
+              "    pm.expect(pm.response.json().cep).to.eql(\"01001-000\");\r",
+              "    });\r",
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/ws/01001000/json",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "ws",
+            "01001000",
+            "json"
+          ]
+        },
+        "description": "Verifica se CEP está sendo retornado em formato válido"
+      },
+      "response": []
+    },
+    {
+      "name": "Existing CEP",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "    });\r",
+              "\r",
+              "pm.test(\"Responde contains Error\", function () {\r",
+              "    var jsonData = pm.response.json();\r",
+              "    pm.expect(jsonData).to.have.property('erro');\r",
+              "    pm.expect(jsonData.erro).to.equal(\"true\");\r",
+              "    });"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/ws/99999999/json",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "ws",
+            "99999999",
+            "json"
+          ]
+        },
+        "description": "Verifica se o CEP indicado realmente existe"
+      },
+      "response": []
+    },
+    {
+      "name": "Invalid CEP Lenght",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {\r",
+              "    pm.response.to.have.status(400);\r",
+              "    });\r",
+              "\r",
+              "pm.test(\"Response has Error Text\", function() {\r",
+              "    pm.expect(pm.response.text()).to.include(\"Bad Request\");\r",
+              "    });"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/ws/12345/json",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "ws",
+            "12345",
+            "json"
+          ]
+        },
+        "description": "Verifica se o CEP indicado possui 8 digitos como deveria"
+      },
+      "response": []
+    },
+    {
+      "name": "Invalid CEP Symbols",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {\r",
+              "    pm.response.to.have.status(400);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Reponse includes 'Bad Request' message\", function () {\r",
+              "    var text = pm.response.text();\r",
+              "    pm.expect(text).to.include(\"Bad Request\");\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/ws/abcdefgh/json",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "ws",
+            "abcdefgh",
+            "json"
+          ]
+        },
+        "description": "Verifica se o CEP indicado possui símbolos inválidos"
+      },
+      "response": []
+    },
+    {
+      "name": "CEP w/ Hyphen",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {\r",
+              "    pm.response.to.have.status(200);\r",
+              "});\r",
+              "\r",
+              "pm.test(\"Return data is valid\", function () {\r",
+              "    pm.expect(pm.response.json().erro).to.be.undefined;\r",
+              "    });"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseURL}}/ws/01001-000/json",
+          "host": [
+            "{{baseURL}}"
+          ],
+          "path": [
+            "ws",
+            "01001-000",
+            "json"
+          ]
+        },
+        "description": "Verifica se o CEP indicado possuia um - (hífen) na sua construção e que ele está no local correto"
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseURL",
+      "value": "https://viacep.com.br"
+    }
+  ]
+}
